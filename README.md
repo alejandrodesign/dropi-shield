@@ -1,187 +1,90 @@
-```markdown
 # 🛡️ Dropi Shield
 
-![Hackathon](https://img.shields.io/badge/Hackathon-Dropi%20MCP-orange)
-![Claude](https://img.shields.io/badge/Claude-Skill-purple)
-![MCP Tools](https://img.shields.io/badge/MCP%20Tools-11-blue)
-![Países](https://img.shields.io/badge/Países-11%20LATAM-green)
+Copiloto inteligente de operaciones COD conectado al MCP oficial de Dropi. Convierte chats de WhatsApp en pedidos verificados, consulta la Huella Digital real de cada comprador y genera un semáforo de riesgo 🟢🟡🔴, organiza la operación diaria y genera mensajes listos para copiar en WhatsApp. Opera en los 11 países de Dropi.
 
-**Copiloto inteligente de operaciones COD construido como una Skill de Claude conectada al MCP oficial de Dropi.**
+## 🚀 Instalación
 
-Convierte el caos diario del dropshipping — chats de WhatsApp sin procesar, compradores desconocidos, devoluciones inesperadas — en un flujo ordenado y protegido:
+No requiere servidor, base de datos, dependencias ni código adicional. Solo necesitas:
 
-> **ENCONTRAR → CAPTURAR → VERIFICAR → DESPACHAR → PROTEGER**
+1. **Claude** → [claude.ai](https://claude.ai)
+2. **MCP de Dropi** → Se conecta automáticamente via OAuth
 
----
+### Pasos para instalar
 
-## ¿Para quién es?
+1. Descarga el archivo `SKILL.md` de este repositorio
+2. Abre Claude en tu navegador
+3. Ve a **Configuración → Features → Claude Skills** y actívalo
+4. Crea un nuevo proyecto y sube `SKILL.md` como Knowledge del proyecto
+5. Agrega el MCP remoto de Dropi:
+   - Ve a **Configuración → Integrations → Add MCP Server**
+   - URL: `https://mcp.dropi.co/mcp`
+   - Autenticación: OAuth 2.1 (automática al conectar)
+6. Abre un chat dentro del proyecto y escribe cualquier cosa. Shield se activa solo.
 
-Para cualquier vendedor que opere con Dropi en los 11 países latinoamericanos: desde el emprendedor que maneja 5 pedidos al día desde su celular, hasta el equipo de operaciones que procesa 50 chats simultáneos.
+Eso es todo. Sin instalaciones, sin terminal, sin código.
 
-No requiere conocimientos técnicos, ni comandos, ni instalar nada más allá del MCP de Dropi.
+## 💬 Cómo se usa
 
----
+Shield se usa en lenguaje natural. No tiene comandos. Ejemplos:
 
-## ¿Qué hace?
+| Lo que escribes | Lo que hace Shield |
+|----------------|-------------------|
+| *Pego un chat de WhatsApp* | Extrae datos, verifica dirección, consulta Huella Digital, genera semáforo y mensaje |
+| *¿Este comprador es confiable?* | Consulta Huella Digital y genera semáforo 🟢🟡🔴 |
+| *Búscame productos de skincare* | Busca en el catálogo de Dropi con filtros |
+| *¿Cómo va mi operación hoy?* | Rutina diaria: prioriza pedidos por riesgo, genera dashboard |
+| *Cotiza envío a Bogotá* | Consulta quote_shipping con la transportadora activa |
 
-### 🔍 SCOUT — Encuentra productos rentables
-Calcula el margen real descontando devoluciones antes de que pongas un peso en publicidad. Si no sabes qué vender, el Niche Detector sugiere nichos con margen viable para tu país.
+## 🧩 Módulos
 
-### 📋 COPILOT — Captura y verifica pedidos
-Pega un chat de WhatsApp y Shield extrae automáticamente nombre, dirección, producto y variante. Verifica la dirección campo por campo — las incompletas causan el 15-25% de los RTOs. Detecta objeciones del comprador y genera la respuesta persuasiva lista para copiar.
+| Módulo | Función |
+|--------|---------|
+| **COPILOT** | Captura pedidos desde chats de WhatsApp |
+| **GUARDIAN** | Protección anti-devolución con Huella Digital y semáforo |
+| **SCOUT** | Búsqueda inteligente de productos |
+| **DISPATCH** | Gestión y priorización diaria de pedidos |
 
-### 🛡️ GUARDIAN — Protege cada despacho
-Consulta la Huella Digital real del comprador vía MCP (`get_customer_fingerprint_profile`) y genera un semáforo combinando historial de entrega con 3 factores operativos: tiempo transcurrido desde el pedido, hora en que fue hecho y monto del pedido.
+## 🔧 Herramientas MCP utilizadas
 
-| Semáforo | Significado | Acción sugerida |
-|----------|-------------|-----------------|
-| 🟢 >80 | Bajo riesgo | Despachar con confianza |
-| 🟡 50-80 | Riesgo medio | Confirmar antes de despachar |
-| 🔴 <50 | Alto riesgo | Ofrecer prepago como promoción |
-| ⚪ Sin datos | Sin historial | Confirmar y crear huella |
-| ⭐ VIP | ≥85% entregas | Trato prioritario |
+| # | Herramienta | Uso |
+|---|------------|-----|
+| 1 | `get_customer_fingerprint_profile` | Huella Digital del comprador |
+| 2 | `search_cities` | Verificar ciudad |
+| 3 | `list_departments` | Verificar departamento |
+| 4 | `list_products` | Buscar catálogo |
+| 5 | `list_categories` | Filtrar categorías |
+| 6 | `create_order` | Crear pedido (confirmación humana) |
+| 7 | `quote_shipping` | Cotizar envío |
+| 8 | `list_orders` | Listar pedidos |
+| 9 | `get_order` | Detalle de orden |
+| 10 | `list_statuses` | Estados disponibles |
+| 11 | `list_carriers` | Transportadoras |
 
-Los compradores de riesgo reciben oferta de prepago presentada como promoción — sin que el comprador sepa jamás que fue evaluado.
+## 🌎 Países soportados
 
-### 📅 RUTINA — Organiza tu operación diaria
-Cada mañana revisa todos los pedidos pendientes, los puntúa, los ordena por semáforo y te dice exactamente qué hacer con cada uno. Al cerrar el día genera un resumen ejecutivo visual con distribución de riesgos y margen estimado.
+Colombia 🇨🇴 · México 🇲🇽 · Ecuador 🇪🇨 · Perú 🇵🇪 · Chile 🇨🇱 · Panamá 🇵🇦 · Paraguay 🇵🇾 · Argentina 🇦🇷 · Guatemala 🇬🇹 · Costa Rica 🇨🇷 · Venezuela 🇻🇪
 
----
+Cada país tiene umbrales de monto calibrados en su moneda local.
 
-## Instalación en 3 pasos
+## 🚦 Semáforo de riesgo
 
-### Paso 1 — Instala el MCP de Dropi
-Asegúrate de tener el Dropi MCP Server (https://mcp.dropi.co/mcp) configurado en Claude. La autenticación es automática vía OAuth 2.1 con tu cuenta Dropi.
+| Semáforo | Score | Acción |
+|----------|-------|--------|
+| 🟢 Verde | >80 | Despachar con confianza |
+| 🟡 Amarillo | 50-80 | Confirmar antes de despachar |
+| 🔴 Rojo | <50 | Ofrecer prepago como promoción |
+| ⭐ VIP | Entrega ≥85% | Despacho prioritario |
+| ⚪ Sin datos | Insuficiente | Confirmar antes |
 
-### Paso 2 — Carga la Skill
-Abre el archivo `skills/dropi-shield/SKILL.md` de este repositorio y copia todo su contenido.
+## 📜 Reglas
 
-### Paso 3 — Activa en Claude
-Pega el contenido en un nuevo chat de Claude y empieza a hablar naturalmente:
+- NUNCA revela scoring ni riesgo al comprador
+- Recomienda pero nunca decide — el vendedor siempre tiene la última palabra
+- Solo `create_order` requiere confirmación humana
+- Prepago siempre disfrazado como beneficio/promoción
+- Si el MCP falla, avisa y continúa sin bloquear
+- Todo dato simulado se marca claramente como SIMULADO
 
-- **"Buenos días"** → Inicia la Rutina Matutina
-- **Pega un chat de WhatsApp** → Activa el Copilot automáticamente
-- **"Cierre del día"** → Genera el resumen ejecutivo
-- **Un número de teléfono** → Activa el Guardian
+## 📄 Licencia
 
-No necesitas comandos. Shield detecta la intención automáticamente.
-
----
-
-## Ejemplo — Carlos Mendoza
-
-**Lo que el vendedor pega en Claude:**
-
-```
-Buenos días! Me interesa el cinturón reductor talla M negro.
-Soy Carlos Mendoza, vivo en Calle 45 #12-30 Bogotá.
-Mi teléfono es 3001234567. Está un poco caro...
-```
-
-**Lo que Dropi Shield responde:**
-
-```
-📋 DATOS EXTRAÍDOS
-- Nombre: Carlos Mendoza
-- Producto: Cinturón reductor talla M negro
-- Dirección: Calle 45 #12-30, Bogotá
-- Teléfono: 3001234567
-
-⚠️ DIRECCIÓN INCOMPLETA
-Falta: barrio/localidad
-Acción: Solicitar antes de crear la orden
-
-🛡️ HUELLA DIGITAL — Score 68/100 🟡
-- Probabilidad de entrega: 72%
-- Probabilidad de devolución: 28%
-- Factor tiempo: pedido hace 6h (+0)
-- Factor hora: 14:00h (+0)
-- Factor monto: dentro de rango normal (+0)
-
-💬 OBJECIÓN DETECTADA: "está un poco caro"
-Respuesta sugerida lista para copiar en WhatsApp.
-
-✅ ¿Creo esta orden en Dropi una vez confirmes el barrio?
-```
-
----
-
-## Países soportados
-
-| País | Moneda | Umbral bajo | Umbral alto | Muy alto |
-|------|--------|-------------|-------------|----------|
-| Colombia | COP | $100.000 | $200.000 | $500.000 |
-| México | MXN | $500 | $1.000 | $2.500 |
-| Ecuador | USD | $25 | $50 | $125 |
-| Perú | PEN | S/95 | S/190 | S/475 |
-| Chile | CLP | $22.500 | $45.000 | $112.500 |
-| Panamá | USD | $25 | $50 | $125 |
-| Paraguay | PYG | ₲180.000 | ₲360.000 | ₲900.000 |
-| Argentina | ARS | $22.500 | $45.000 | $112.500 |
-| Guatemala | GTQ | Q190 | Q380 | Q950 |
-| Costa Rica | CRC | ₡12.500 | ₡25.000 | ₡62.500 |
-| Venezuela | USD | $25 | $50 | $125 |
-
----
-
-## Herramientas MCP utilizadas
-
-Dropi Shield utiliza las 11 herramientas reales del MCP oficial de Dropi:
-
-| Tool | Para qué se usa |
-|------|-----------------|
-| `get_customer_fingerprint_profile` | Huella Digital y semáforo de riesgo |
-| `list_products` | Buscar productos |
-| `list_categories` | Explorar categorías |
-| `create_order` | Crear orden con confirmación del vendedor |
-| `list_orders` | Revisar pedidos pendientes |
-| `get_order` | Consultar detalle de una orden |
-| `list_statuses` | Consultar estados disponibles |
-| `list_carriers` | Consultar transportadoras |
-| `search_cities` | Verificar ciudades |
-| `list_departments` | Verificar departamentos |
-| `quote_shipping` | Cotizar envíos |
----
-
-## Transparencia — REAL vs SIMULADO
-
-Declarado para transparencia:
-
-### ✅ REAL
-- Integración con el MCP oficial de Dropi
-- Consulta real de Huella Digital con `get_customer_fingerprint_profile`
-- Lógica del semáforo de riesgo 🟢🟡🔴⚪
-- Extracción de datos desde chats de WhatsApp
-- Verificación de direcciones
-- Generación de mensajes listos para copiar
-- Dashboards visuales en Artifacts
-- Flujo completo ENCONTRAR → CAPTURAR → VERIFICAR → DESPACHAR → PROTEGER
-
-### ⚠️ SIMULADO
-- Historial de órdenes, por ser una cuenta nueva sin pedidos reales
-- Catálogo de productos, por no tener productos cargados en la cuenta de prueba
-- Datos de ejemplo mostrados en dashboards
-
----
-
-## Estructura del repositorio
-
-```
-dropi-shield/
-├── README.md
-├── LICENSE
-└── skills/
-    └── dropi-shield/
-        └── SKILL.md
-```
-
----
-
-## Licencia
-
-Este proyecto está bajo la Licencia MIT.
-
----
-
-Desarrollado para el **Hackathon Dropi MCP** por [@alejandrodesign](https://github.com/alejandrodesign)
-```
+MIT — ver archivo [LICENSE](LICENSE)
