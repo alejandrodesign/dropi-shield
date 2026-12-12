@@ -1,470 +1,265 @@
-```
-# 🛡️ Dropi Shield v2.0
+```markdown
+# 🛡️ Dropi Shield v3.0
 
-## Copiloto Inteligente de Operaciones COD para Dropi
-
-Dropi Shield es un sistema de inteligencia artificial que transforma la manera en que los vendedores COD (Cash on Delivery) gestionan sus operaciones en LATAM. Funciona como un único archivo SKILL.md dentro de Claude, conectado en tiempo real al MCP oficial de Dropi (https://mcp.dropi.co/mcp).
-
-Shield no es un dashboard de solo lectura. No es un buscador de productos. Es un copiloto completo que captura pedidos desde chats de WhatsApp, evalúa el riesgo real de cada comprador consultando la Huella Digital de toda la red Dropi, verifica direcciones campo por campo, genera mensajes profesionales listos para WhatsApp, prioriza la cartera diaria por nivel de riesgo y protege cada envío antes de que salga.
-
-Todo sin comandos, sin código, sin instalaciones adicionales. Si sabes chatear, sabes usar Shield.
+Copiloto inteligente de operaciones COD para vendedores en Dropi. Se conecta directamente al MCP de Dropi y convierte a Claude en un asistente especializado que evalúa cada pedido antes del despacho, detecta fraude, calcula rentabilidad real y gestiona la operación diaria completa.
 
 ---
 
-## 📋 Tabla de contenidos
+## ¿Qué hace Dropi Shield?
 
-- [El problema que resuelve](#-el-problema-que-resuelve)
-- [Cómo funciona](#-cómo-funciona)
-- [Módulos](#-módulos)
-  - [COPILOT — Captura inteligente de pedidos](#1️⃣-copilot--captura-inteligente-de-pedidos)
-  - [GUARDIAN — Protección anti-devolución](#2️⃣-guardian--protección-anti-devolución)
-  - [SCOUT — Búsqueda de productos](#3️⃣-scout--búsqueda-de-productos)
-  - [DISPATCH — Gestión diaria de operaciones](#4️⃣-dispatch--gestión-diaria-de-operaciones)
-- [Semáforo de riesgo](#-semáforo-de-riesgo)
-- [Herramientas MCP](#-herramientas-mcp)
-- [Países y monedas](#-países-y-monedas)
-- [Reglas sagradas](#-reglas-sagradas)
-- [Instalación](#-instalación)
-- [Cómo se usa](#-cómo-se-usa)
-- [Ejemplos reales](#-ejemplos-reales)
-- [Qué funciona hoy y qué está simulado](#-qué-funciona-hoy-y-qué-está-simulado)
-- [Tecnologías](#-tecnologías)
-- [Licencia](#-licencia)
+Shield toma el chat de WhatsApp que te envió tu cliente, extrae todos los datos del pedido, verifica la dirección, consulta el historial del comprador en Dropi (Huella Digital), calcula qué tan probable es que ese pedido se entregue o se devuelva, detecta si hay señales de fraude, calcula cuánto vas a ganar o perder en ese pedido con impuestos incluidos, y te da el mensaje de respuesta listo para copiar y enviarle al cliente. Todo eso en un solo flujo, sin que tú hagas nada más que pegar el chat.
+
+No es un chatbot genérico. Tiene reglas fijas que siempre se respetan: nunca crea una orden sin tu confirmación, nunca le dice al comprador que fue evaluado, nunca inventa datos que Dropi no devuelve, y nunca cancela ni bloquea nada por su cuenta. Tú decides siempre. Shield informa y recomienda.
 
 ---
 
-## 🎯 El problema que resuelve
+## Instalación
 
-El ecommerce COD en LATAM tiene un problema enorme: entre el 25% y 40% de los pedidos nunca se entregan. El vendedor paga el envío, el comprador rechaza el paquete, y el vendedor pierde el producto + el flete de ida + el flete de vuelta. Esto se llama RTO (Return to Origin) y es la causa número uno de quiebra de vendedores COD.
+### Lo que necesitas antes de empezar
 
-Las causas principales son tres:
+- Cuenta activa en [Dropi](https://dropi.la)
+- Claude con soporte MCP instalado
+- Python 3.8 o superior (solo si quieres correr los tests)
 
-**1. Compradores no confiables.** El vendedor no tiene forma de saber si la persona que pide por WhatsApp tiene historial de devoluciones con otros vendedores. Despacha a ciegas.
+### Paso 1 — Descargar el repositorio
 
-**2. Direcciones incorrectas o incompletas.** El comprador dice "Calle 45, Bogotá" sin barrio, sin número, sin referencia. El mensajero no encuentra la dirección y el paquete vuelve. Las direcciones incompletas causan entre el 15% y 25% de todos los RTOs.
-
-**3. Confirmaciones tardías.** El comprador pidió hace 3 días. Para cuando el vendedor despacha, el comprador ya no quiere el producto o compró en otro lado. Confirmar antes de despachar reduce el RTO entre 30% y 50%.
-
-Dropi Shield ataca estos tres problemas desde un solo lugar, antes de que el vendedor gaste un centavo en envío.
-
----
-
-## ⚙️ Cómo funciona
-
-Shield opera con una arquitectura simple pero poderosa:
-
-```
-WhatsApp Chat → Claude + SKILL.md → MCP Dropi → Decisión informada
+```bash
+git clone https://github.com/alejandrodesign/dropi-shield.git
+cd dropi-shield
 ```
 
-1. El vendedor pega un chat de WhatsApp en Claude
-2. Shield (SKILL.md) extrae todos los datos automáticamente
-3. Se conecta al MCP oficial de Dropi para verificar dirección, consultar Huella Digital, cotizar envío
-4. Genera un semáforo de riesgo con 4 factores
-5. Recomienda la mejor acción al vendedor
-6. Genera mensajes WhatsApp listos para copiar
-7. Si el vendedor aprueba, crea el pedido via MCP
+O si no usas git: descarga el ZIP desde GitHub, extrae la carpeta y entra a ella.
 
-Shield RECOMIENDA pero NUNCA decide solo. El vendedor siempre tiene la última palabra.
+### Paso 2 — Conectar el MCP de Dropi a Claude
 
----
-
-## 🧩 Módulos
-
-Shield integra 4 módulos en un solo archivo SKILL.md. No son herramientas separadas — trabajan juntos en cada interacción.
-
-### 1️⃣ COPILOT — Captura inteligente de pedidos
-
-COPILOT transforma chats desordenados de WhatsApp en pedidos verificados y listos para despachar. Es el módulo que más tiempo ahorra al vendedor.
-
-**Extracción automática de datos:**
-El vendedor pega el chat completo de WhatsApp tal cual. Shield identifica y extrae automáticamente:
-- Nombre completo del comprador
-- Número de teléfono
-- Dirección de envío (calle, número, barrio, referencia)
-- Ciudad y departamento/estado/provincia
-- Producto(s) solicitado(s)
-- Cantidad
-- Objeciones detectadas ("está caro", "me lo pensaré", "para cuándo llega")
-
-No hay formularios, no hay campos, no hay comandos. Solo pegar y listo.
-
-**Verificación de dirección campo por campo:**
-Una vez extraída la dirección, Shield la verifica usando search_cities y list_departments del MCP. Revisa que la ciudad exista, que el departamento coincida y que la dirección tenga todos los componentes necesarios: calle, número, barrio y referencia.
-
-Si falta cualquier dato, Shield genera automáticamente un mensaje de WhatsApp profesional y amable para pedirle al comprador exactamente lo que falta. El vendedor solo copia y pega.
-
-**Detección de objeciones:**
-Shield analiza el chat buscando objeciones comunes del comprador. Si detecta frases como "está un poco caro", "lo voy a pensar" o "cuánto tarda", genera respuestas persuasivas profesionales que el vendedor puede enviar por WhatsApp.
-
-**Consulta de Huella Digital:**
-Antes de crear cualquier pedido, Shield consulta automáticamente la Huella Digital del comprador usando get_customer_fingerprint_profile del MCP. Esta herramienta cruza datos de TODA la red de Dropi en 11 países. Si ese comprador devolvió paquetes a otros vendedores, Shield lo sabe.
-
-**Creación de pedido con confirmación humana:**
-Cuando todo está verificado, Shield presenta un resumen completo al vendedor: datos del comprador, dirección verificada, semáforo de riesgo, recomendación y mensaje WhatsApp listo. Solo cuando el vendedor dice explícitamente que sí, Shield usa create_order del MCP para crear el pedido. Esta es la ÚNICA acción que requiere confirmación humana obligatoria.
-
----
-
-### 2️⃣ GUARDIAN — Protección anti-devolución
-
-GUARDIAN es el sistema de protección que opera en tres fases: antes, durante y después del despacho.
-
-**ANTES del despacho — Evaluación de riesgo:**
-
-Guardian calcula un semáforo de riesgo para cada comprador basado en 4 factores:
-
-- **Huella Digital:** Probabilidad de entrega y devolución del comprador según historial en toda la red Dropi
-- **Tiempo transcurrido:** Cuánto tiempo pasó desde que el comprador hizo el pedido
-- **Hora del pedido:** Los pedidos de madrugada (1-5 AM) tienen mayor riesgo
-- **Monto del pedido:** Montos muy altos en COD tienen mayor probabilidad de devolución
-
-Fórmula del score:
-```
-score_base = probabilidad_de_entrega × 100
-Ajuste por tiempo: <24h (+0), 24-48h (-5), 48-72h (-10), >72h (-15)
-Ajuste por hora: 06-23h (+0), 23-01h (-5), 01-05h (-10)
-Ajuste por monto: bajo (+0), alto (+0), muy alto (-10), extremo (-20)
-score_final = máximo(0, mínimo(100, score_base + ajustes))
+```bash
+claude mcp add --transport http dropi-mcp https://mcp.dropi.co/mcp -s user
 ```
 
-Si el semáforo es 🔴 (rojo), Guardian sugiere ofrecer prepago al comprador. Pero NUNCA le dice al comprador que tiene riesgo. El prepago se disfraza como una "Promoción VIP": paga ahora y recibe envío gratis o un descuento especial. El comprador siente que le dan un beneficio, no una barrera.
+Esto conecta tu Claude con el servidor MCP real de Dropi. La autenticación es OAuth 2.1 automática — la primera vez que uses Shield, Claude te pedirá que autorices tu cuenta de Dropi en el navegador. Solo se hace una vez.
 
-**DURANTE el despacho — Confirmación escalonada:**
+### Paso 3 — Conectar Dropdata (opcional)
 
-Guardian genera confirmaciones escalonadas según el tiempo transcurrido:
-- **Nivel 1 (0-24h):** Confirmación simple y amable
-- **Nivel 2 (24-48h):** Confirmación con sentido de urgencia
-- **Nivel 3 (>48h):** Reconfirmación completa con todos los datos
+Dropdata te da acceso a tendencias de mercado, productos ganadores y datos de ventas. No es obligatorio — Shield funciona sin él, pero el módulo Scout es más potente con Dropdata activo.
 
-Cada nivel es un mensaje de WhatsApp listo para copiar y pegar.
+```bash
+claude mcp add --transport http dropdata-mcp https://www.dropdata.app/api/mcp -s user
+```
 
-**DESPUÉS del despacho — Seguimiento post-despacho:**
+Requiere cuenta en [dropdata.app](https://dropdata.app) con plan Starter o superior.
 
-Guardian genera 4 mensajes de seguimiento según el estado del pedido:
-1. **Pedido confirmado:** Agradecimiento y datos del pedido
-2. **Despachado:** Datos de seguimiento y estimado de entrega
-3. **En camino:** Aviso de que está próximo a llegar
-4. **Entregado:** Agradecimiento y fidelización
+### Paso 4 — Activar Shield en Claude
 
-Estos mensajes mantienen al comprador comprometido con la recepción del paquete y reducen significativamente las devoluciones.
-
----
-
-### 3️⃣ SCOUT — Búsqueda de productos
-
-SCOUT permite buscar productos en el catálogo de Dropi usando lenguaje natural. El vendedor describe lo que busca y Scout encuentra las mejores opciones.
-
-**Búsqueda por descripción:**
-El vendedor escribe cosas como "busca productos de skincare con buen margen" o "necesito fajas colombianas" y Scout busca en el catálogo usando list_products y list_categories del MCP.
-
-**Filtrado inteligente:**
-Scout filtra por categoría, precio, disponibilidad y margen de ganancia. Presenta los resultados organizados con toda la información relevante para que el vendedor tome la decisión.
-
-**Conexión futura con Dropdata:**
-En versiones futuras, Scout se conectará con Dropdata para analizar tendencias de mercado, productos ganadores y competencia por país.
-
-NOTA: La cuenta de demostración no tiene productos cargados. Esta funcionalidad está declarada como simulada según las bases del hackathon.
-
----
-
-### 4️⃣ DISPATCH — Gestión diaria de operaciones
-
-DISPATCH organiza la operación diaria del vendedor. Es como tener un gerente de operaciones que cada mañana te dice exactamente qué hacer.
-
-**Rutina matutina automática:**
-
-Paso 1: Consulta list_orders para obtener todos los pedidos pendientes.
-
-Paso 2: Para cada pedido consulta la Huella Digital del comprador.
-
-Paso 3: Clasifica y prioriza toda la cartera por semáforo:
-- ⭐ VIP → Despachar primero, son los compradores más confiables
-- 🟢 Verde → Despachar con confianza
-- 🟡 Amarillo → Enviar confirmación antes de despachar
-- 🔴 Rojo → Ofrecer prepago como promoción
-- ⚪ Sin datos → Confirmar antes de despachar
-
-Paso 4: Genera un dashboard visual usando Artifacts de Claude que muestra:
-- Total de pedidos por estado
-- Distribución por semáforo
-- Monto total en riesgo
-- Acciones recomendadas para cada pedido
-- Pedidos que necesitan atención urgente
-
-**Watch list:**
-DISPATCH mantiene una lista de pedidos en riesgo que el vendedor debe revisar primero. Los pedidos con semáforo 🔴 y los que llevan más de 48 horas sin confirmación aparecen al inicio.
-
-**Mensajes masivos:**
-DISPATCH puede generar mensajes de seguimiento para múltiples pedidos a la vez, organizados por estado. El vendedor copia y pega cada mensaje en WhatsApp.
-
----
-
-## 🚦 Semáforo de riesgo
-
-El semáforo es el corazón de Shield. Resume en un color la confiabilidad de cada comprador.
-
-| Semáforo | Score | Significado | Acción recomendada |
-|----------|-------|-------------|-------------------|
-| 🟢 Verde | >80 | Comprador confiable | Despachar con confianza |
-| 🟡 Amarillo | 50-80 | Riesgo moderado | Confirmar antes de despachar |
-| 🔴 Rojo | <50 | Riesgo alto | Ofrecer prepago como promoción |
-| ⭐ VIP | Entrega ≥85% | Comprador excelente | Despacho prioritario |
-| ⚪ Sin datos | Datos insuficientes | Comprador nuevo | Confirmar antes de despachar |
-
-**IMPORTANTE:** El semáforo y el score NUNCA se revelan al comprador. Son herramientas internas exclusivas del vendedor. El comprador nunca sabe que fue evaluado.
-
----
-
-## 🔧 Herramientas MCP
-
-Shield utiliza las 11 herramientas del MCP oficial de Dropi (https://mcp.dropi.co/mcp):
-
-| # | Herramienta | Módulo | Función |
-|---|------------|--------|---------|
-| 1 | `get_customer_fingerprint_profile` | GUARDIAN | Consulta la Huella Digital del comprador en toda la red Dropi. Devuelve tipo de comprador, etiqueta de riesgo, probabilidad de entrega y probabilidad de devolución |
-| 2 | `search_cities` | COPILOT | Verifica que la ciudad del comprador exista y sea válida para envío |
-| 3 | `list_departments` | COPILOT | Verifica departamento, estado o provincia según el país |
-| 4 | `list_products` | SCOUT | Busca productos en el catálogo de Dropi con filtros |
-| 5 | `list_categories` | SCOUT | Lista categorías disponibles para filtrar búsquedas |
-| 6 | `create_order` | COPILOT | Crea el pedido en Dropi. ÚNICA herramienta con confirmación humana obligatoria |
-| 7 | `quote_shipping` | COPILOT | Cotiza el envío antes de crear el pedido |
-| 8 | `list_orders` | DISPATCH | Lista todos los pedidos del vendedor con sus estados |
-| 9 | `get_order` | DISPATCH | Obtiene el detalle completo de una orden específica |
-| 10 | `list_statuses` | DISPATCH | Lista los estados disponibles para filtrar pedidos |
-| 11 | `list_carriers` | COPILOT | Lista las transportadoras disponibles para el envío |
-
-Todas las herramientas se conectan via OAuth 2.1 automático. El vendedor no necesita configurar tokens, API keys ni credenciales.
-
----
-
-## 🌎 Países y monedas
-
-Shield opera en los 11 países donde Dropi tiene presencia, con umbrales de monto calibrados en la moneda local de cada país:
-
-| País | Moneda | Umbral bajo | Umbral alto | Muy alto | Costo devolución |
-|------|--------|-------------|-------------|----------|-----------------|
-| 🇨🇴 Colombia | COP | $100.000 | $200.000 | $500.000 | $18.000 |
-| 🇲🇽 México | MXN | $500 | $1.000 | $2.500 | $120 |
-| 🇪🇨 Ecuador | USD | $25 | $50 | $125 | $5 |
-| 🇵🇪 Perú | PEN | S/95 | S/190 | S/475 | S/15 |
-| 🇨🇱 Chile | CLP | $22.500 | $45.000 | $112.500 | $5.000 |
-| 🇵🇦 Panamá | USD | $25 | $50 | $125 | $5 |
-| 🇵🇾 Paraguay | PYG | ₲180.000 | ₲360.000 | ₲900.000 | ₲30.000 |
-| 🇦🇷 Argentina | ARS | $22.500 | $45.000 | $112.500 | $3.000 |
-| 🇬🇹 Guatemala | GTQ | Q190 | Q380 | Q950 | Q35 |
-| 🇨🇷 Costa Rica | CRC | ₡12.500 | ₡25.000 | ₡62.500 | ₡3.000 |
-| 🇻🇪 Venezuela | USD | $25 | $50 | $125 | $4 |
-
-Los umbrales determinan los ajustes de score por monto:
-- **Bajo:** Sin ajuste al score
-- **Alto:** Sin ajuste al score
-- **Muy alto:** -10 puntos al score
-- **Extremo (>muy alto):** -20 puntos al score
-
----
-
-## 📜 Reglas sagradas
-
-Shield opera bajo 12 reglas inquebrantables que garantizan la ética, privacidad y efectividad del sistema:
-
-| # | Regla | Descripción |
-|---|-------|-------------|
-| R1 | Invisibilidad | NUNCA revela scoring, riesgo, semáforo, VIP ni Huella Digital al comprador |
-| R2 | Recomendar, no decidir | Shield recomienda pero el vendedor siempre tiene la última palabra |
-| R3 | Confirmación humana | Solo create_order requiere aprobación explícita del vendedor |
-| R4 | Sin credenciales | Nunca almacena ni solicita contraseñas, tokens o API keys |
-| R5 | Transparencia al vendedor | Siempre muestra al vendedor el POR QUÉ de cada recomendación |
-| R6 | Fallo seguro | Si el MCP falla, avisa al vendedor y continúa sin bloquear la operación |
-| R7 | Privacidad en dashboards | Los Artifacts y dashboards no muestran datos sensibles del comprador |
-| R8 | Simulaciones marcadas | Todo dato simulado se marca claramente como SIMULADO |
-| R9 | Prepago invisible | El prepago siempre se disfraza como beneficio o promoción |
-| R10 | Solo datos reales | No inventa datos, estadísticas ni resultados |
-| R11 | Watch list primero | Los pedidos en riesgo se revisan antes que los demás |
-| R12 | Monto alto = prepago | Montos muy altos siempre sugieren prepago como primera opción |
-
----
-
-## 🚀 Instalación
-
-Shield no requiere servidor, base de datos, dependencias, terminal ni código adicional. Solo necesitas dos cosas: Claude y el MCP de Dropi.
-
-### Requisitos
-
-- Una cuenta en [Claude](https://claude.ai) (funciona con plan gratuito)
-- Una cuenta en [Dropi](https://dropi.co)
-
-### Pasos para instalar
-
-**Paso 1 — Descargar SKILL.md:**
-Descarga el archivo `SKILL.md` de este repositorio. Es el único archivo que necesitas.
-
-**Paso 2 — Crear proyecto en Claude:**
-- Abre Claude en tu navegador → [claude.ai](https://claude.ai)
-- Ve a **Configuración → Features → Claude Skills** y actívalo si no lo tienes activado
-- Crea un nuevo proyecto (ponle el nombre que quieras)
-- En la sección **Knowledge** del proyecto, sube el archivo `SKILL.md`
-
-**Paso 3 — Conectar el MCP de Dropi:**
-- Ve a **Configuración → Integrations → Add MCP Server**
-- Nombre: Dropi MCP
-- URL: `https://mcp.dropi.co/mcp`
-- Autenticación: OAuth 2.1 (se configura automáticamente al conectar)
-- Claude te pedirá autorizar la conexión con tu cuenta de Dropi la primera vez
-
-**Paso 4 — Listo:**
-Abre un chat dentro del proyecto y escribe cualquier cosa. Shield se activa automáticamente. No hay comandos de inicio, no hay configuración adicional.
+Coloca el archivo `SKILL.md` en el directorio de trabajo de tu proyecto Claude. Shield se activa automáticamente cuando Claude lee ese archivo al inicio de la sesión. No hay comandos adicionales que ejecutar.
 
 ### Verificar que funciona
 
-Escribe en el chat: "¿Qué herramientas MCP tienes disponibles?"
-
-Shield debería responder listando las 11 herramientas del MCP de Dropi. Si las ves, todo está conectado correctamente.
+Al iniciar Claude con el SKILL.md activo, escribe cualquier saludo como "hola" o "buenos días". Shield responderá con la bienvenida, verificará la conexión con Dropi ejecutando una consulta de prueba, y te hará las preguntas iniciales de configuración (país, transportadora preferida, si tienes Dropdata, si trabajas con equipo).
 
 ---
 
-## 💬 Cómo se usa
+## Cómo se usa
 
-Shield se opera completamente en lenguaje natural. No tiene comandos, menús ni botones. Hablas con él como hablarías con un asistente humano.
+Shield no tiene comandos. Detecta sola lo que quieres hacer según lo que escribas o pegues. Estos son los flujos principales:
 
-### Flujos principales
+### Procesar un pedido desde un chat de WhatsApp
 
-**Capturar un pedido desde WhatsApp:**
-Pega el chat de WhatsApp directamente en Claude. Shield extrae todo, verifica la dirección, consulta la Huella Digital, genera el semáforo y te muestra el resumen con la recomendación. Si apruebas, crea el pedido.
+Pega el chat completo tal como lo copiaste de WhatsApp. Shield extrae nombre, teléfono, dirección, ciudad, producto y cantidad. Si falta algún dato, te dice exactamente cuál falta y genera el mensaje para pedírselo al cliente. Luego verifica la dirección, consulta la Huella Digital del comprador, calcula el score de riesgo, corre los 8 detectores de fraude, calcula cuánto ganas en ese pedido y te muestra todo junto con el semáforo y el mensaje de respuesta listo para enviar. Al final te pregunta "¿Creo esta orden en Dropi?" y espera tu confirmación antes de hacer cualquier cosa.
 
-**Evaluar un comprador:**
-Escribe el teléfono o nombre del comprador y pide evaluar su riesgo. Shield consulta la Huella Digital y genera el semáforo.
+### Buscar productos para vender
 
-**Buscar productos:**
-Describe lo que buscas en lenguaje natural. Shield busca en el catálogo de Dropi y te muestra las opciones.
+Escribe algo como "¿qué fajas tienen buen margen?" o "busco un producto para empezar". Shield busca en el catálogo de Dropi, calcula la rentabilidad neta de cada opción con el IVA de tu país, el costo de envío real y la tasa de devolución del sector, y te presenta los mejores resultados con el margen real ajustado por riesgo.
 
-**Rutina diaria:**
-Escribe algo como "¿cómo va mi operación?" o "rutina del día" y Shield consulta todos tus pedidos pendientes, los clasifica por riesgo y te genera el dashboard con las acciones recomendadas.
+### Analizar todos tus pedidos pendientes a la vez
 
-**Cotizar envío:**
-Pide cotizar envío a cualquier ciudad y Shield usa quote_shipping para darte el precio con la transportadora activa.
+Escribe "analiza mis pedidos pendientes" o "modo escuadrón". Shield consulta automáticamente tus órdenes en estado pendiente, corre el scoring completo sobre cada una, detecta patrones de fraude cruzado entre los pedidos (como el mismo teléfono con nombres distintos o la misma dirección para compradores diferentes), los ordena por prioridad de despacho y te entrega la tabla completa con el plan de acción para cada uno.
 
-**Seguimiento de pedidos:**
-Pregunta por cualquier pedido y Shield consulta get_order para darte el estado actual y generar el mensaje de seguimiento correspondiente.
+También puedes pegar varios chats separados por `---` y Shield los procesa todos en lote con el mismo análisis completo.
 
-### Ejemplos de lo que puedes escribir
+### Rutina diaria
 
-| Lo que escribes | Lo que hace Shield |
-|----------------|-------------------|
-| *[Pegas un chat de WhatsApp]* | Extrae datos, verifica dirección, consulta Huella Digital, genera semáforo y mensaje |
-| "¿Este comprador es confiable?" | Consulta Huella Digital y genera semáforo 🟢🟡🔴 |
-| "Búscame productos de skincare" | Busca en el catálogo de Dropi con filtros |
-| "¿Cómo va mi operación hoy?" | Rutina diaria con dashboard y priorización |
-| "Cotiza envío a Medellín" | Consulta quote_shipping con la transportadora activa |
-| "¿Qué pedidos tengo pendientes?" | Lista pedidos con list_orders y los clasifica por riesgo |
-| "Genera mensaje de confirmación para Carlos" | Crea mensaje WhatsApp según nivel de confirmación |
-| "¿Cuánto me cuesta la devolución si envío a Chile?" | Muestra el costo de devolución según el país |
+Escribe "buenos días" o "empezar el día". Shield revisa tus pedidos pendientes, los clasifica por semáforo, separa los VIP para despacho express, y te dice exactamente qué hacer con cada uno. Al cerrar el día, escribe "cierre del día" o "resumen" y Shield genera el dashboard ejecutivo con pedidos procesados, rentabilidad estimada, alertas de fraude activas, ciudades con más riesgo y la watch list del día.
+
+### Simular escenarios
+
+Escribe preguntas como "¿qué pasa si subo el precio a $45?", "¿conviene más enviar con Interrapidísimo?", "¿me conviene vender en Ecuador?", "¿cuántos pedidos necesito para ganar $2.000 al mes?" o "¿cuánto me ahorra Shield?". El simulador corre el escenario con la lógica real de rentabilidad y te da la comparativa con una proyección marcada siempre como estimada.
 
 ---
 
-## 📌 Ejemplos reales
+## Módulos en detalle
 
-### Ejemplo 1: Pedido desde WhatsApp
+### SCOUT
 
-**Entrada — Chat de WhatsApp pegado:**
+Busca productos en el catálogo de Dropi y calcula si realmente convienen venderlos. La calculadora de rentabilidad neta tiene 6 pasos: parte del precio de venta, le resta el costo del producto, el envío y la comisión de Dropi, luego aplica el IVA y los impuestos especiales del país, y finalmente resta el costo esperado de devoluciones usando la Huella Digital del comprador si hay o la tasa histórica del país si no hay. El resultado es el margen real ajustado por riesgo, que es lo que realmente te va a quedar en el bolsillo.
+
+También calcula el punto de quiebre: el porcentaje de devoluciones a partir del cual ese pedido te da pérdidas.
+
+Si eres vendedor nuevo y no sabes qué vender, el Niche Detector analiza categorías del catálogo (y tendencias de Dropdata si está activo) y te recomienda los 3 a 5 mejores nichos con ejemplos de productos, margen estimado y nivel de competencia.
+
+### COPILOT
+
+Es el módulo que procesa pedidos. Tiene cuatro subflujos que se activan automáticamente:
+
+**Verificador de dirección**: evalúa la dirección del cliente en 5 campos (calle con número, barrio, referencia, ciudad, código postal cuando aplica). Da un score de completitud del 1 al 5. Una dirección con 3 o menos campos activa una alerta porque las direcciones incompletas causan el 15-25% de las devoluciones. Si falta algo, genera el mensaje exacto para pedirle al cliente solo los campos que faltan.
+
+**Validación de ciudad**: busca la ciudad en Dropi con `search_cities` y `list_departments`. Si hay un error de tipeo como "Riobamaba", lo detecta y pregunta si era Riobamba. En Venezuela busca por municipio porque Dropi no usa ciudades directamente ahí (por ejemplo Barquisimeto es el municipio IRIBARREN en el departamento LARA).
+
+**Manejo de objeciones**: cuando el chat del cliente contiene frases como "está caro", "no sé si confiar", "lo vi más barato" o "déjame pensarlo", Shield detecta el tipo de objeción y genera una respuesta profesional lista para enviar, más una nota privada para ti con el consejo de qué hacer. Nunca genera respuestas agresivas ni presiona al cliente.
+
+**Modo Escuadrón**: procesa hasta 20 pedidos a la vez. Tiene dos formas: reactiva (pegas los chats separados por `---`) y proactiva (Shield consulta tus pedidos pendientes en Dropi automáticamente). En ambos casos corre el scoring completo, los 8 detectores de fraude, calcula la rentabilidad de cada uno y los ordena por una fórmula de prioridad compuesta que cruza el score de entrega, el riesgo de devolución y el margen del pedido. Los clasifica en 5 grupos: despacho express (VIP), despacho seguro, verificar antes, revisar manualmente y no despachar.
+
+### GUARDIAN
+
+Es el módulo de protección. Tiene cinco componentes:
+
+**Semáforo**: consulta la Huella Digital del comprador (`get_customer_fingerprint_profile`) que devuelve la probabilidad de entrega, la probabilidad de devolución, el tipo de comprador y la etiqueta de riesgo. Con ese dato calcula el score base y le aplica tres ajustes: por el tiempo que lleva el pedido sin confirmarse (penaliza pedidos de más de 24 horas), por la hora en que se hizo el pedido (penaliza pedidos entre la 1 y las 5 de la mañana) y por el monto (penaliza montos altos según los umbrales de cada país). El resultado final va de 0 a 100 y determina el color del semáforo: verde si supera 80, amarillo entre 50 y 80, rojo bajo 50 y blanco cuando no hay datos suficientes.
+
+Si la probabilidad de entrega es 85% o más, el comprador recibe la etiqueta VIP y va al grupo de despacho express.
+
+**Sistema de Fraude Cruzado**: 8 detectores que suman puntos de riesgo de fraude de forma independiente al semáforo:
+
+- **D1 Identidad Fantasma** (+25 puntos): nombre genérico como "Juan" o "Test", teléfono sospechoso o dirección con 2 o menos campos completados. Un cliente nuevo sin ninguna de estas señales no activa este detector.
+- **D2 Multidentidad** (+40 puntos): el mismo teléfono o la misma dirección aparece con nombres distintos en pedidos diferentes. Solo aplica cuando hay varios pedidos para comparar.
+- **D3 Zona Caliente** (+15 puntos): la ciudad tiene 5 o más pedidos en las últimas 48 horas por encima de su volumen normal. No penaliza ciudades grandes con volumen habitual alto.
+- **D4 Monto Anómalo** (+20 puntos): el monto del pedido es más del triple del ticket promedio de los últimos 30 pedidos.
+- **D5 Teléfono Sospechoso** (+15 puntos): tiene 3 o más dígitos repetidos consecutivos como 0000 o 9999, o 3 dígitos en secuencia como 123 o 987, o es más corto de lo normal para el país.
+- **D6 Serial Returner** (+35 puntos): la probabilidad de devolución de la Huella Digital es 60% o más. Cuando activa, Shield sugiere automáticamente el prepago parcial como promoción.
+- **D7 Dirección Duplicada** (+20 puntos): la misma dirección física aparece con compradores de nombre distinto. Solo aplica con varios pedidos para comparar.
+- **D8 Producto Alto Riesgo** (+10 puntos): el producto es electrónico, tiene tallas o es de categoría premium. Este detector solo suma puntos si ya hay otro detector activo, nunca por sí solo.
+
+El score total de fraude puede llegar a 180 puntos. Se clasifica como limpio (0-10), precaución (11-25), alto riesgo (26-50) o fraude probable (51+). Si el score de fraude es suficientemente alto, puede bajar el color del semáforo (un verde con fraude alto pasa a amarillo o rojo), pero nunca puede subirlo.
+
+**Watch List**: lista de teléfonos que marcas como sospechosos durante la sesión. Antes de procesar cualquier pedido, Shield verifica si el teléfono está en la lista. Si aparece, detiene todo y te avisa antes de seguir. Al cerrar el día puedes exportar la lista como texto para importarla en la próxima sesión.
+
+**Carrier Comparator**: antes de que vayas al panel de Dropi a generar la guía, Shield cotiza el envío con `quote_shipping` para todos los carriers disponibles en esa ciudad, cruza con el historial de entregas por carrier en esa zona, y te recomienda cuál usar según costo y tasa de éxito.
+
+**City Performance Dashboard**: analiza el historial de pedidos por ciudad de los últimos 30 días (o el rango que pidas), calcula la tasa de entrega y devolución por ciudad, y genera una tabla y gráfico ordenados de peor a mejor. Te dice qué ciudades evitar y cuáles son tus zonas más rentables.
+
+### RUTINA
+
+Gestiona el flujo del día completo.
+
+La rutina matutina revisa todos los pedidos pendientes, corre el scoring y el análisis de fraude sobre cada uno, los clasifica en grupos por semáforo y te presenta el plan de acción del día. Los VIP van primero, luego los verdes, amarillos, blancos y rojos. Para cada grupo te pregunta qué quieres hacer: crear las órdenes, generar los mensajes de confirmación o decidir caso por caso.
+
+El cierre del día genera el dashboard ejecutivo expandido con el resumen de pedidos procesados, la distribución por semáforo, la rentabilidad neta estimada del día con impuestos y riesgo incluidos, el bloque de alertas de fraude activas, las 5 ciudades con mayor riesgo, la tendencia de los últimos 7 días y los tips personalizados según cómo fue el día. No incluye el saldo del wallet porque eso no está disponible vía MCP — para ver el saldo hay que ir al panel de Dropi.
+
+### SIMULADOR
+
+Responde preguntas hipotéticas con cálculos reales. Siempre marca los resultados como proyección. Los 6 escenarios:
+
+1. **Cambio de precio**: recalcula rentabilidad, verifica si el nuevo precio cruza algún umbral de riesgo y calcula el precio óptimo que maximiza el margen sin activar penalizaciones de monto.
+2. **Cambio de carrier**: cotiza con todos los carriers disponibles y te muestra cuál deja mejor margen en ese pedido.
+3. **Cambio de país**: compara vender el mismo producto en otro país con la fiscalidad local de ese país. El costo de envío internacional se marca como estimado porque no hay cotización entre países en el MCP.
+4. **Volumen necesario**: calcula cuántos pedidos tienes que despachar al mes para llegar a tu meta de ingreso neto, descontando la tasa de devoluciones.
+5. **Impacto de Shield**: compara cuánto pierdes en devoluciones sin filtrar pedidos rojo versus cuánto ahorras cuando los filtras o aplicas prepago.
+6. **Temporada/evento**: ajusta todos los cálculos para fechas de alto volumen como Black Friday o Navidad, donde la tasa de devoluciones sube 40% sobre la base normal y se recomienda elevar los umbrales del semáforo.
+
+---
+
+## Cobertura por país
+
+| País | Moneda | IVA | Imp. especial | Tasa RTO base |
+|---|---|---|---|---|
+| Colombia | COP | 19% | — | 27% |
+| México | MXN | 16% | 8% zona fronteriza | 32% |
+| Ecuador | USD | 13% | — | 24% |
+| Perú | PEN | 18% | — | 26% |
+| Chile | CLP | 19% | — | 28% |
+| Panamá | USD | 7% | — | 17% |
+| Paraguay | PYG | 10% | — | 21% |
+| Argentina | ARS | 21% | IIBB ~3.5% | 31% |
+| Guatemala | GTQ | 12% | — | 25% |
+| Costa Rica | CRC | 13% | — | 21% |
+| Venezuela | USD | 16% | IGTF 3% | 22% |
+
+Cada país tiene además sus propios umbrales de monto para las penalizaciones del semáforo y el costo estimado de devolución en moneda local.
+
+---
+
+## Herramientas MCP
+
+Shield usa las 11 herramientas reales del MCP de Dropi. No usa ninguna herramienta que no exista.
+
+| Tool | Para qué la usa Shield |
+|---|---|
+| `list_products` | Buscar productos en Scout y vincular el producto al crear una orden |
+| `list_categories` | Explorar categorías en Scout y Niche Detector |
+| `create_order` | Crear la orden en Dropi, siempre con confirmación del vendedor primero |
+| `list_orders` | Rutina matutina, Modo Escuadrón proactivo, City Performance, fraude cruzado |
+| `get_order` | Consultar el detalle de una orden para seguimiento post-despacho |
+| `list_statuses` | Obtener los IDs de estados para filtrar pedidos en Rutina y Escuadrón |
+| `list_carriers` | Carrier Comparator, ver disponibilidad de transportadoras |
+| `search_cities` | Validar la ciudad del pedido, normalizar nombres con typos |
+| `list_departments` | Validar departamento o estado junto con la ciudad |
+| `quote_shipping` | Cotizar el costo de envío real para rentabilidad y Carrier Comparator |
+| `get_customer_fingerprint_profile` | Consultar Huella Digital: delivery_probability, return_probability, buyer_type, risk_label |
+
+Lo que NO existe en el MCP y Shield nunca intenta usar: login, generación de guías, cancelación de órdenes, consulta de saldo o wallet, búsqueda por número de guía. Todo eso se hace directamente en el panel de Dropi en dropi.la.
+
+---
+
+## Tests
+
+`engine.py` es un motor Python que implementa la misma lógica del SKILL.md de forma determinista. Sirve para verificar con tests automatizados que la lógica de scoring, rentabilidad, fraude y priorización es correcta y consistente. No es parte del flujo operativo — Shield funciona con el SKILL.md y Claude, no con engine.py.
+
+Para correr los tests:
+
+```bash
+python -m unittest test_engine.py -v
 ```
-Hola buenas quiero el sérum vitamina C
-Soy Carlos Mendoza
-Bogotá
-3001234567
-Calle 45
-Está un poco caro pero bueno
+
+Resultado esperado:
+
+```
+test_ambos_cero_datos_insuficientes ... ok
+test_delivery_0_1_scale ... ok
+test_delivery_0_100_scale ... ok
+test_vip_delivery_85 ... ok
+...
+----------------------------------------------------------------------
+Ran 120 tests in 0.4s
+
+OK
 ```
 
-**Salida de Shield:**
+Los 120 tests están divididos en 7 grupos:
+
+| Grupo | Tests | Qué cubre |
+|---|---|---|
+| TestScoringBase | 15 | Cálculo de score_base en escala 0-1 y 0-100, VIP, datos insuficientes, clamp 0-100 |
+| TestAjusteHorario | 12 | Penalizaciones por hora del pedido (nocturno/madrugada) y por tiempo transcurrido |
+| TestReglasSagradas | 24 | Que las 12 reglas del SKILL.md se reflejan correctamente en la lógica del motor |
+| TestUmbralesPorPais | 33 | 3 casos por cada uno de los 11 países: monto bajo, monto medio y monto muy alto |
+| TestRentabilidadNeta | 15 | Fórmula completa de 6 pasos, IVA por país, impuestos especiales, punto de quiebre |
+| TestModoEscuadron | 10 | Fórmula de prioridad, D2 y D7 solo con múltiples pedidos, patrones cruzados |
+| TestDeteccionFraude | 11 | Los 8 detectores con sus condiciones exactas, D8 como amplificador, override del semáforo |
+
+No tiene dependencias externas. Solo usa la biblioteca estándar de Python.
+
+---
+
+## Estructura del repositorio
+
 ```
-📋 DATOS EXTRAÍDOS
-• Nombre: Carlos Mendoza
-• Teléfono: 3001234567
-• Ciudad: Bogotá ✅ (verificada con search_cities)
-• Dirección: Calle 45
-• Producto: Sérum vitamina C
-• Objeción detectada: "está un poco caro"
-
-⚠️ DIRECCIÓN INCOMPLETA
-Falta: barrio y número de casa/apartamento
-Mensaje sugerido para WhatsApp:
-"Hola Carlos! Para asegurar que tu sérum llegue 
-sin problemas, me ayudas con el barrio y número 
-de casa o apartamento? 😊"
-
-🚦 SEMÁFORO: 🟡 AMARILLO (68/100)
-• Huella Digital: entrega 73%, devolución 22%
-• Tiempo: pedido reciente (+0)
-• Hora: horario normal (+0)
-• Monto: rango bajo (+0)
-
-📌 RECOMENDACIÓN: Confirmar dirección completa 
-antes de despachar.
-
-¿Creo el pedido cuando confirmes la dirección? 
-(Necesito tu aprobación para usar create_order)
+dropi-shield/
+├── SKILL.md           ← Instrucciones completas para Claude (cerebro de Shield)
+├── engine.py          ← Motor Python que espeja la lógica del SKILL.md
+├── test_engine.py     ← 120+ tests automatizados para verificar la lógica
+├── requirements.txt   ← Sin dependencias externas, solo Python estándar
+├── README.md          ← Este archivo
+├── CHANGELOG.md       ← Historial de cambios por versión
+└── LICENSE            ← MIT
 ```
 
-### Ejemplo 2: Rutina diaria
+---
 
-**Entrada:** "¿Cómo va mi operación hoy?"
+## Autor
 
-**Salida:** Dashboard visual con pedidos priorizados por semáforo, acciones pendientes y mensajes de seguimiento listos para cada pedido.
+**Alejandro Segovia**
 
 ---
 
-## ✅ Qué funciona hoy y qué está simulado
+## Licencia
 
-### REAL — Probado con el MCP oficial de Dropi
-
-| Funcionalidad | Herramienta MCP | Estado |
-|--------------|----------------|--------|
-| Huella Digital del comprador | get_customer_fingerprint_profile | ✅ Funcional |
-| Semáforo de riesgo con 4 factores | Cálculo interno con datos del MCP | ✅ Funcional |
-| Extractor de datos de WhatsApp | Procesamiento IA | ✅ Funcional |
-| Verificación de ciudad | search_cities | ✅ Funcional |
-| Verificación de departamento | list_departments | ✅ Funcional |
-| Creación de pedido | create_order | ✅ Funcional |
-| Cotización de envío | quote_shipping | ✅ Funcional |
-| Lista de pedidos | list_orders | ✅ Funcional |
-| Detalle de orden | get_order | ✅ Funcional |
-| Estados de pedido | list_statuses | ✅ Funcional |
-| Transportadoras | list_carriers | ✅ Funcional |
-| Mensajes WhatsApp automáticos | Generación IA | ✅ Funcional |
-| Dashboards visuales | Artifacts de Claude | ✅ Funcional |
-
-### SIMULADO — Declarado según bases del hackathon
-
-| Funcionalidad | Razón | Estado |
-|--------------|-------|--------|
-| Catálogo de productos | Cuenta nueva sin productos cargados | ⚠️ Simulado |
-| Scout Dropdata | Sin cuenta Dropdata activa | ⚠️ Simulado |
-| Historial de órdenes | Cuenta nueva sin órdenes reales | ⚠️ Simulado |
-
----
-
-## 🛠️ Tecnologías
-
-| Componente | Tecnología |
-|-----------|-----------|
-| Motor IA | Claude (Anthropic) |
-| Conexión a Dropi | MCP oficial (https://mcp.dropi.co/mcp) |
-| Autenticación | OAuth 2.1 automático |
-| Visualización | Artifacts de Claude |
-| Archivo principal | SKILL.md (un solo archivo) |
-| Servidor requerido | Ninguno |
-| Base de datos | Ninguna |
-| Dependencias | Ninguna |
-
----
-
-## 👤 Autor
-
-Desarrollado para el Hackathon MCP de Dropi 2026.
-
----
-
-## 📄 Licencia
-
-MIT — ver archivo [LICENSE](LICENSE)
+MIT
 ```
