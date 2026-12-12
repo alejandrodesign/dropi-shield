@@ -1,0 +1,9 @@
+# Dropi Shield v3.0
+# engine.py y test_engine.py usan solo Python standard library.
+# No se requieren dependencias externas para ejecutar los tests.
+#
+# Para ejecutar los tests:
+#   python -m unittest test_engine.py -v
+#
+# Dependencias opcionales para mejor output:
+pytest>=7.0
